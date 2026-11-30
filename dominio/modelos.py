@@ -87,6 +87,13 @@ class ModeloReglas(Modelo):
         + r")\b"
     )
 
+    # "qué puedes hacer" solo cuenta si la frase acaba ahí ("¿qué puedes hacer
+    # con 8 GB?" es otra pregunta).
+    _SOBRE_HERRAMIENTAS = re.compile(
+        r"\b(?:tus herramientas|herramientas (?:tienes|usas|conoces)|"
+        r"que (?:puedes|sabes) hacer\W*$)"
+    )
+
     def __init__(self) -> None:
         super().__init__("reglas")
 
@@ -186,6 +193,14 @@ class ModeloReglas(Modelo):
                 herramienta="memoria_historial",
                 argumentos={"consulta": texto},
             )
+
+        # ¿Pregunta por sus herramientas? Se responde con la lista REAL que le
+        # pasa el Agente: la IA no sabe cuáles son y se las inventaría.
+        if herramientas and self._SOBRE_HERRAMIENTAS.search(normalizado):
+            lista = "\n".join(
+                f"• {h.nombre.replace('_', ' ')}: {h.descripcion}" for h in herramientas
+            )
+            return Respuesta(texto=f"Estas son mis herramientas:\n{lista}")
 
         palabras = set(re.findall(r"\b\w+\b", normalizado))
         palabras_faq = {
