@@ -59,7 +59,7 @@ timestamp,question,output_tokens,cost
 2026-11-27T09:39:09,¿Cuánto tarda el envío?,49,0.000392
 ```
 
-Tests: `Ran 114 tests ... OK`
+Tests: `Ran 116 tests ... OK`
 
 ## Estructura
 
@@ -69,3 +69,30 @@ Tests: `Ran 114 tests ... OK`
 | `servicios/` | El agente |
 | `persistencia/` | Conversaciones (JSON) y registros (CSV) |
 | `presentacion/` | Consola y web (Flask) |
+
+## Decisiones de diseño
+
+- El coste va en `uso_llm.csv` porque `uso.csv` ya registraba las herramientas,
+  con otras columnas.
+- Solo se reintentan los errores temporales: un 401 o un 400 fallarían igual.
+- La clave nunca aparece en el código ni llega al navegador.
+
+## Conclusiones
+
+La comparación entre reglas e IA está en [CONCLUSIONES.md](CONCLUSIONES.md).
+
+## Uso de asistentes de IA
+
+Partiendo de mi proyecto, usé un asistente de IA (Claude) para escribir el código nuevo, las pruebas automáticas y la documentación. Yo decidí qué cosas mejorar o quitar y cómo quería que funcionase. Probé las respuestas de las reglas y de la IA, el funcionamiento general y el uso desde el móvil, y comprobé que las reglas seguían funcionando.
+
+## Reflexión
+
+**¿Cuándo usaría reglas y cuándo IA?** Usaría las reglas para las cosas clave de la tienda, como los envíos y los pagos. La IA quizá la usaría para las descripciones, por ejemplo para contar qué características tiene un ordenador de la tienda, dándole antes sus datos para que no se los invente.
+
+**¿Qué respuesta de la IA me llamó la atención?** La del portátil, porque mezcló la recomendación del ordenador con información de la web y de la compra, que no le había pedido.
+
+**¿Qué he aprendido?** Ahora entiendo mucho mejor cómo funcionan las reglas, cómo funciona un LLM y qué son los tokens. Todavía me falta afianzar un poco la estructura del proyecto.
+
+**¿Qué me costó más?** Conseguir que NEXO funcionara en el móvil y que fuera seguro.
+
+**¿Qué mejoraría?** Haría que NEXO entendiera las palabras por su significado, y no solo cuando coinciden con las que tiene guardadas.

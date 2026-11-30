@@ -49,6 +49,21 @@ class TestHibrido(SinEsperas):
         self.assertEqual(self.hibrido.ultimo_uso["output_tokens"], 12)
         self.assertEqual(len(self.peticiones), 1)
 
+    def test_sus_herramientas_las_dice_nexo_sin_preguntar_a_la_ia(self) -> None:
+        for pregunta in ("¿Qué herramientas tienes?", "¿Cuáles son tus herramientas?",
+                         "que herramientas usas", "¿Qué puedes hacer?"):
+            with self.subTest(pregunta=pregunta):
+                respuesta = self.agente.procesar(pregunta)
+                for nombre in ("calculadora", "conversor moneda", "buscador faq"):
+                    self.assertIn(nombre, respuesta)
+                self.assertEqual(self.hibrido.ultima_fuente["tipo"], "reglas")
+        self.assertEqual(len(self.peticiones), 0)
+
+    def test_otras_preguntas_parecidas_siguen_yendo_a_la_ia(self) -> None:
+        for pregunta in ("¿Qué puedes hacer con un portátil de 8 GB?", "¿Vendéis herramientas de jardín?"):
+            with self.subTest(pregunta=pregunta):
+                self.assertEqual(self.agente.procesar(pregunta), "Respuesta de la IA")
+
     def test_si_la_faq_no_encuentra_nada_pregunta_a_la_ia(self) -> None:
         # "registro" activa la FAQ, pero ninguna pregunta frecuente encaja
         # (la FAQ habla de "registrarme", no de "registro").
